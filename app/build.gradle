@@ -2,6 +2,7 @@ plugins { id 'com.android.application' }
 android {
     namespace 'com.foreverskirk.spectrum'
     compileSdk 35
+    buildToolsVersion '35.0.0'
     defaultConfig {
         applicationId 'com.foreverskirk.spectrum'
         minSdk 26
