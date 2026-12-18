@@ -18,7 +18,9 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
-import java.io.OutputStream;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.zip.GZIPInputStream;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -105,7 +107,21 @@ public class MainActivity extends Activity {
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
         } else {
-            webView.loadUrl("file:///android_asset/index.html");
+            try {
+                InputStream in = getAssets().open("index.html.gz.b64");
+                ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                byte[] buf = new byte[8192]; int n;
+                while ((n = in.read(buf)) > 0) bos.write(buf, 0, n);
+                in.close();
+                byte[] gz = Base64.decode(bos.toString(StandardCharsets.UTF_8.name()).trim(), Base64.DEFAULT);
+                GZIPInputStream gis = new GZIPInputStream(new ByteArrayInputStream(gz));
+                ByteArrayOutputStream out2 = new ByteArrayOutputStream();
+                while ((n = gis.read(buf)) > 0) out2.write(buf, 0, n);
+                String html = out2.toString(StandardCharsets.UTF_8.name());
+                webView.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null);
+            } catch (Exception e) {
+                Toast.makeText(this, "載入失敗: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            }
         }
     }
 
